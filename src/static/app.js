@@ -1,6 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   // DOM elements
   const activitiesList = document.getElementById("activities-list");
+  const sharedActivityNotice = document.getElementById("shared-activity-notice");
   const messageDiv = document.getElementById("message");
   const registrationModal = document.getElementById("registration-modal");
   const modalActivityName = document.getElementById("modal-activity-name");
@@ -40,6 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let searchQuery = "";
   let currentDay = "";
   let currentTimeRange = "";
+  const sharedActivity = new URLSearchParams(window.location.search).get("activity");
 
   // Authentication state
   let currentUser = null;
@@ -399,6 +401,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Save the activities data
       allActivities = activities;
+      const missingSharedActivity =
+        sharedActivity && !currentDay && !currentTimeRange &&
+        !Object.hasOwn(allActivities, sharedActivity);
+      sharedActivityNotice.textContent = missingSharedActivity
+        ? "This shared activity is no longer available."
+        : "";
+      sharedActivityNotice.classList.toggle("hidden", !missingSharedActivity);
 
       // Apply search and filter, and handle weekend filter in client
       displayFilteredActivities();
@@ -466,8 +475,15 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // Display filtered activities
-    Object.entries(filteredActivities).forEach(([name, details]) => {
+    // Keep a shared activity easy to find without hiding the other activities.
+    const entries = Object.entries(filteredActivities);
+    if (sharedActivity && Object.hasOwn(filteredActivities, sharedActivity)) {
+      entries.sort(([first], [second]) =>
+        first === sharedActivity ? -1 : second === sharedActivity ? 1 : 0
+      );
+    }
+
+    entries.forEach(([name, details]) => {
       renderActivityCard(name, details);
     });
   }
@@ -476,6 +492,9 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderActivityCard(name, details) {
     const activityCard = document.createElement("div");
     activityCard.className = "activity-card";
+    if (name === sharedActivity) {
+      activityCard.classList.add("shared-activity");
+    }
 
     // Calculate spots and capacity
     const totalSpots = details.max_participants;
@@ -522,6 +541,7 @@ document.addEventListener("DOMContentLoaded", () => {
     activityCard.innerHTML = `
       ${tagHtml}
       <h4>${name}</h4>
+      ${name === sharedActivity ? '<p class="shared-label">Shared activity</p>' : ""}
       <p>${details.description}</p>
       <p class="tooltip">
         <strong>Schedule:</strong> ${formattedSchedule}
@@ -569,7 +589,50 @@ document.addEventListener("DOMContentLoaded", () => {
         `
         }
       </div>
+      <div class="share-actions" role="group">
+        <span>Share:</span>
+        <a class="share-whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a class="share-facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <button type="button" class="copy-link">Copy link</button>
+      </div>
+      <p class="share-status" role="status"></p>
     `;
+
+    const activityUrl = new URL(window.location.href);
+    activityUrl.search = "";
+    activityUrl.hash = "";
+    activityUrl.searchParams.set("activity", name);
+    const shareUrl = activityUrl.toString();
+    const shareText = `Check out ${name}!`;
+    const whatsappUrl = new URL("https://wa.me/");
+    whatsappUrl.searchParams.set("text", `${shareText} ${shareUrl}`);
+    const facebookUrl = new URL("https://www.facebook.com/sharer/sharer.php");
+    facebookUrl.searchParams.set("u", shareUrl);
+
+    const shareActions = activityCard.querySelector(".share-actions");
+    shareActions.setAttribute("aria-label", `Share ${name}`);
+    const whatsappLink = activityCard.querySelector(".share-whatsapp");
+    whatsappLink.href = whatsappUrl.toString();
+    whatsappLink.setAttribute("aria-label", `Share ${name} on WhatsApp`);
+    const facebookLink = activityCard.querySelector(".share-facebook");
+    facebookLink.href = facebookUrl.toString();
+    facebookLink.setAttribute("aria-label", `Share ${name} on Facebook`);
+
+    const copyButton = activityCard.querySelector(".copy-link");
+    copyButton.setAttribute("aria-label", `Copy link to ${name}`);
+    copyButton.addEventListener("click", async () => {
+      const status = activityCard.querySelector(".share-status");
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.writeText) {
+          throw new Error("Clipboard unavailable");
+        }
+        await navigator.clipboard.writeText(shareUrl);
+        status.textContent = "Link copied.";
+      } catch (error) {
+        status.textContent = "Copy the link from the dialog.";
+        window.prompt("Copy this activity link:", shareUrl);
+      }
+    });
 
     // Add click handlers for delete buttons
     const deleteButtons = activityCard.querySelectorAll(".delete-participant");
