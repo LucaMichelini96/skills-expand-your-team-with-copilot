@@ -5,6 +5,7 @@
   --primary-light: #534bae;
   --primary-dark: #000051;
   --primary-text: #ffffff;
+  --heading: var(--primary);
 
   /* Secondary colors */
   --secondary: #ff6f00;
@@ -30,6 +31,18 @@
   --error-light: #ffebee;
   --info: #0c5460;
   --info-light: #d1ecf1;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --heading: #b7c4ff;
+  --background: #121826;
+  --surface: #222c3c;
+  --text-primary: #f0f3f8;
+  --text-secondary: #c1cad8;
+  --border: #526074;
+  --border-light: #39475a;
+  --border-focus: #8594a8;
 }
 
 * {
@@ -91,7 +104,7 @@ section h3 {
   margin-bottom: 15px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
-  color: var(--primary);
+  color: var(--heading);
   font-size: 1.1rem;
 }
 
@@ -113,7 +126,7 @@ section h3 {
   margin-bottom: 15px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
-  color: var(--primary);
+  color: var(--heading);
   font-size: 1.1rem;
 }
 
@@ -171,7 +184,7 @@ section h3 {
 
 .activity-card h4 {
   margin-bottom: 8px;
-  color: var(--primary);
+  color: var(--heading);
   font-size: 1rem;
   letter-spacing: 0.3px;
   padding-bottom: 6px;
@@ -298,7 +311,7 @@ section h3 {
 }
 
 .participants-list h5 {
-  color: var(--primary);
+  color: var(--heading);
   margin-bottom: 5px;
   font-size: 0.8em;
 }
@@ -497,7 +510,7 @@ button {
 
 /* Login modal specific styling */
 #login-modal .modal-content h3 {
-  color: var(--primary);
+  color: var(--heading);
   font-size: 1.2rem;
   margin-bottom: 15px;
   text-align: center;
@@ -546,6 +559,11 @@ footer {
   transition: all 0.3s ease;
 }
 
+:root[data-theme="dark"] input:not([type="hidden"]) {
+  background-color: var(--background);
+  color: var(--text-primary);
+}
+
 .search-box input:focus {
   outline: none;
   border-color: var(--primary-light);
@@ -590,6 +608,7 @@ footer {
 }
 
 .category-filters,
+.difficulty-filters,
 .day-filters,
 .time-filters {
   display: flex;
@@ -598,6 +617,7 @@ footer {
 }
 
 .category-filter,
+.difficulty-filter,
 .day-filter,
 .time-filter {
   background-color: var(--background);
@@ -611,6 +631,7 @@ footer {
 }
 
 .category-filter.active,
+.difficulty-filter.active,
 .day-filter.active,
 .time-filter.active {
   background-color: var(--primary);
@@ -619,6 +640,7 @@ footer {
 }
 
 .category-filter:hover,
+.difficulty-filter:hover,
 .day-filter:hover,
 .time-filter:hover {
   background-color: var(--primary-light);
@@ -669,6 +691,17 @@ footer {
   position: absolute;
   top: 10px;
   right: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 767px) {
+  #user-controls {
+    position: static;
+    align-self: flex-end;
+    margin: 10px 10px 0;
+  }
 }
 
 #user-status {
