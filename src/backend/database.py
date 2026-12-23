@@ -34,8 +34,8 @@ def init_database():
 initial_activities = {
     "Manga Maniacs": {
         "description": "Dive into the vibrant world of Japanese manga! Discover unforgettable characters, epic adventures, and stories worth sharing.",
-        "schedule": "Tuesdays at 7pm",
-        "max_participants": 15,
+        "schedule": "Tuesdays at 5pm",
+        "max_participants": 25,
         "participants": []
     },
     "Chess Club": {
