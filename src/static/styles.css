@@ -203,6 +203,58 @@ section h3 {
   justify-content: center;
 }
 
+.activity-card.shared-activity {
+  border: 2px solid var(--primary-light);
+}
+
+.shared-activity-notice {
+  margin-bottom: 12px;
+  color: var(--text-secondary);
+}
+
+.activity-card .shared-label {
+  color: var(--primary);
+  font-weight: bold;
+}
+
+.share-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.share-actions a,
+.share-actions button {
+  background-color: var(--primary);
+  border-radius: 4px;
+  color: white;
+  font-size: 0.75rem;
+  padding: 6px 8px;
+  text-decoration: none;
+}
+
+.share-actions a:hover,
+.share-actions button:hover {
+  background-color: var(--primary-light);
+}
+
+.share-actions a:focus-visible,
+.share-actions button:focus-visible {
+  outline: 2px solid var(--secondary-dark);
+  outline-offset: 2px;
+}
+
+.activity-card .share-status {
+  color: var(--text-secondary);
+  margin: 4px 0 0;
+}
+
+.share-status:empty {
+  display: none;
+}
+
 /* Activity Tag */
 .activity-tag {
   position: absolute;
